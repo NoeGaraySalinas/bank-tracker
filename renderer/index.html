@@ -1,0 +1,428 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Bank Tracker</title>
+
+    <style>
+      body {
+        margin: 0;
+        font-family: "Inter", sans-serif;
+        background: linear-gradient(135deg, #0f172a, #1e293b, #020617);
+        color: #e5e7eb;
+      }
+
+      /* LAYOUT */
+
+      .container {
+        display: flex;
+        height: 100vh;
+      }
+
+      /* SIDEBAR */
+
+      .sidebar {
+        width: 280px;
+        padding: 20px;
+        backdrop-filter: blur(12px);
+        background: rgba(255, 255, 255, 0.05);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .sidebar h2 {
+        margin-top: 0;
+        font-weight: 600;
+      }
+
+      /* CUENTAS */
+
+      .account {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px;
+        margin-bottom: 8px;
+        border-radius: 12px;
+        cursor: pointer;
+        background: rgba(255, 255, 255, 0.04);
+        transition: all 0.2s ease;
+      }
+
+      .account:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translateX(4px);
+      }
+
+      .account.active {
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+      }
+
+      .account-name {
+        flex: 1;
+      }
+
+      .account-menu {
+        opacity: 0.6;
+      }
+
+      .account-menu:hover {
+        opacity: 1;
+      }
+
+      /* MENU */
+
+      .menu {
+        position: absolute;
+        background: rgba(20, 20, 20, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 10px;
+        padding: 6px;
+        display: none;
+        z-index: 100;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .menu div {
+        padding: 8px 12px;
+        cursor: pointer;
+        border-radius: 6px;
+      }
+
+      .menu div:hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      /* MAIN */
+
+      .main {
+        flex: 1;
+        padding: 30px;
+        overflow: auto;
+      }
+
+      h1,
+      h2 {
+        font-weight: 600;
+      }
+
+      /* FORM */
+
+      input,
+      select {
+        padding: 10px;
+        width: 250px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: white;
+      }
+
+      input::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* BUTTONS */
+
+      button {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(135deg, #2563eb, #3b82f6);
+        color: white;
+        transition: 0.2s;
+      }
+
+      button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+      }
+
+      /* TABLE */
+
+      table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 6px;
+      }
+
+      th {
+        text-align: left;
+        padding: 10px;
+        opacity: 0.7;
+      }
+
+      td {
+        padding: 12px;
+      }
+
+      tr {
+        background: rgba(255, 255, 255, 0.04);
+        transition: 0.2s;
+      }
+
+      tr:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: scale(1.01);
+      }
+
+      tr td:first-child {
+        border-top-left-radius: 10px;
+        border-bottom-left-radius: 10px;
+      }
+
+      tr td:last-child {
+        border-top-right-radius: 10px;
+        border-bottom-right-radius: 10px;
+      }
+
+      /* DIVIDER */
+
+      .divider {
+        height: 1px;
+        margin: 20px 0;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      /* SCROLL */
+
+      ::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+      }
+
+      /* PANEL */
+
+      .sidepanel {
+        position: fixed;
+        top: 0;
+        right: 0;
+        width: 380px;
+        height: 100%;
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(14px);
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+        border-left: 1px solid rgba(255, 255, 255, 0.1);
+        z-index: 200;
+      }
+
+      .sidepanel.open {
+        transform: translateX(0);
+      }
+
+      .panel-content {
+        padding: 25px;
+      }
+
+      .panel-content input {
+        width: 100%;
+      }
+
+      td button {
+        margin-right: 6px;
+      }
+
+      select {
+        background: #1f2937;
+        color: white;
+        border: 1px solid #374151;
+      }
+
+      select option {
+        background: #1f2937;
+        color: white;
+      }
+
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .nav-item {
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        opacity: 0.7;
+      }
+
+      .nav-item:hover {
+        background: rgba(255, 255, 255, 0.08);
+        opacity: 1;
+      }
+
+      .nav-item.active {
+        background: rgba(59, 130, 246, 0.2);
+        opacity: 1;
+      }
+
+      .view {
+        display: none;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .sidebar {
+        width: 280px;
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+      }
+
+      .sidebar-top {
+        flex-shrink: 0;
+      }
+
+      .accounts-scroll {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 6px;
+      }
+
+      .sidebar-bottom {
+        flex-shrink: 0;
+        padding-top: 10px;
+      }
+    </style>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <div id="accountMenu" class="menu"></div>
+
+    <div class="container">
+      <!-- SIDEBAR -->
+      <div class="sidebar">
+        <!-- TOP FIJO -->
+        <div class="sidebar-top">
+          <h2>Bank Tracker</h2>
+
+          <div class="nav">
+            <div class="nav-item active" onclick="navigate('accounts')">
+              💰 Cuentas
+            </div>
+            <div class="nav-item" onclick="navigate('analysis')">
+              📊 Análisis
+            </div>
+            <div class="nav-item" onclick="navigate('categories')">
+              🏷️ Categorías
+            </div>
+            <div class="nav-item" onclick="navigate('reconciliation')">
+              🔍 Conciliación
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <h3>Cuentas</h3>
+        </div>
+
+        <!-- SCROLL SOLO ACA -->
+        <div id="accountsList" class="accounts-scroll"></div>
+
+        <!-- BOTTOM FIJO -->
+        <div class="sidebar-bottom">
+          <button onclick="showNewAccountForm()">+ Nueva cuenta</button>
+        </div>
+      </div>
+
+      <!-- MAIN -->
+      <div class="main">
+        <!-- CUENTAS -->
+        <div id="view-accounts" class="view active">
+          <h1 id="accountTitle">Seleccione una cuenta</h1>
+
+          <div id="accountForm" style="display: none">
+            <h2>Nueva cuenta</h2>
+
+            <input type="hidden" id="accountId" />
+
+            <input id="name" placeholder="Nombre" /><br /><br />
+            <input id="bank" placeholder="Banco" /><br /><br />
+            <input id="currency" placeholder="Moneda" /><br /><br />
+
+            <select id="importType">
+              <option value="single_amount">Monto único</option>
+              <option value="macro_cc">Macro</option>
+              <option value="debit_credit">Débito / Crédito</option>
+              <option value="amount_balance">Importe + saldo</option>
+            </select>
+
+            <br /><br />
+
+            <button onclick="saveAccount()">Guardar</button>
+          </div>
+
+          <div class="divider"></div>
+
+          <div id="transactions">
+            <h2>Movimientos</h2>
+
+            <button onclick="importFile()">Importar</button>
+            <button onclick="showTransactionForm()">Agregar</button>
+
+            <div id="transactionsTable"></div>
+          </div>
+        </div>
+
+        <!-- ANALISIS -->
+        <div id="view-analysis" class="view">
+          <h1>📊 Análisis</h1>
+          <p>Próximamente: gráficos, métricas, etc.</p>
+        </div>
+
+        <!-- CATEGORIAS -->
+        <div id="view-categories" class="view">
+          <h1>🏷️ Categorías</h1>
+          <p>CRUD de categorías</p>
+        </div>
+
+        <!-- CONCILIACION -->
+        <div id="view-reconciliation" class="view">
+          <h1>🔍 Conciliación</h1>
+          <p>Detección de inconsistencias</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL -->
+    <div id="sidePanel" class="sidepanel">
+      <div class="panel-content">
+        <h2 id="panelTitle">Editar movimiento</h2>
+
+        <input type="hidden" id="editId" />
+        <input type="hidden" id="editDate" />
+
+        <label>Descripción</label><br />
+        <input id="editDescription" /><br /><br />
+
+        <label>Monto</label><br />
+        <input id="editAmount" type="number" step="0.01" /><br /><br />
+
+        <label>Categoría</label><br />
+        <select id="editCategory"></select
+        ><br /><br />
+
+        <label>Cliente</label><br />
+        <input id="editClient" /><br /><br />
+
+        <button onclick="saveEdit()">Guardar</button>
+        <button onclick="closePanel()">Cerrar</button>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
